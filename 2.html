@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тень Бытия</title>
+<meta name="claude:search" content="Мрачная страница-визитка в символьном стиле: имя собирается из знаков, увядает цветок, падает пепел. Есть кнопки выключения пепла и смены цветов.">
+<style>
+:root{--bg:#000;--fg:#a8a6a1;--dim:#77756f;box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root.inv{--bg:#c9c6be;--fg:#161514;--dim:#4d4a45;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 ui-monospace,"Courier New",monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:34rem;margin:auto;padding:16px 20px 40px}
+nav{display:flex;gap:8px}
+button,a{font:inherit;color:var(--dim);background:none;border:0;padding:8px 0}
+#name{height:34vh}
+h1{position:absolute;left:-999em}
+.gifts{display:flex;justify-content:space-between;margin:28px 0 8px}
+.gifts button{white-space:pre;line-height:1.15;color:var(--fg);font-size:15px}
+.gifts button:disabled{opacity:.3}.gifts button.on{opacity:1}
+#say{min-height:5em;text-align:center}
+#tree{display:block;width:100%;height:340px}
+a{color:var(--fg)}
+#bugs{z-index:2}
+#gate,#boo{position:fixed;inset:0;z-index:5;background:#000;color:#a8a6a1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#boo{display:none;color:#e8e2d8}#boo pre{font-size:min(4.6vw,22px);margin:0;min-height:0}
+main p{animation:sway 6s ease-in-out infinite alternate}main p:nth-of-type(2){animation-delay:-3s}
+.gifts button:not(:disabled){animation:bob 1.6s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateX(7px);opacity:.7}}
+@keyframes bob{to{transform:translateY(-9px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#boo{padding:0;overflow:hidden}#boo svg{animation:lunge .35s ease-out both,shake .07s linear .35s infinite}
+@keyframes lunge{from{transform:scale(.1)}to{transform:scale(1.15)}}
+@keyframes shake{0%{transform:scale(1.15) translate(-9px,5px)}50%{transform:scale(1.22) translate(8px,-7px)}100%{transform:scale(1.15) translate(-5px,-3px)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<nav><button id="ash">[ пепел ]</button><button id="inv">[ инверсия ]</button></nav>
+<h1>Тень Бытия</h1>
+<div id="name"></div>
+<p>Ты пришёл за ответом. Здесь даже вопрос лишний.</p>
+<p>Мы называем это судьбой, чтобы случайность не так пугала. Вселенная молчит: ей нечего сказать.</p>
+<canvas id="tree" style="position:static" aria-label="Растущее ядовитое дерево"></canvas>
+<p><a href="https://t.me/Tg_T_000" target="_blank" rel="noopener">@Tg_T_000</a></p>
+</main>
+<canvas id="bugs"></canvas>
+<div id="gate"><p>Тень Бытия</p><p>Здесь никто тебя не ждал.</p><button id="go">[ войти ]</button></div>
+<div id="boo"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+<path d="M200 20C70 20 45 150 55 260C65 390 130 505 200 505S335 390 345 260C355 150 330 20 200 20Z" fill="#cfc9bd"/>
+<path d="M75 170Q130 120 185 205Q150 270 95 245Z M325 170Q270 120 215 205Q250 270 305 245Z" fill="#000"/>
+<circle cx="140" cy="205" r="6" fill="#fff"/><circle cx="262" cy="208" r="6" fill="#fff"/>
+<path d="M188 265L175 300L195 292ZM212 265L225 300L205 292Z" fill="#000"/>
+<path d="M105 330Q200 290 295 330Q290 500 200 495Q110 500 105 330Z" fill="#000"/>
+<path d="M110 325 L119 373 L128 325L137 373 L146 325L155 373 L164 325L173 373 L182 325L191 373 L200 325L209 373 L218 325L227 373 L236 325L245 373 L254 325L263 373 L272 325L281 373 L290 325 Z M110 450 L119 406 L128 450L137 406 L146 450L155 406 L164 450L173 406 L182 450L191 406 L200 450L209 406 L218 450L227 406 L236 450L245 406 L254 450L263 406 L272 450L281 406 L290 450 Z" fill="#d8d2c0"/>
+<path d="M200 20L188 90L210 120L196 175M70 290L120 300L100 350M335 280L290 290L305 340M95 240Q90 300 100 320M300 245Q315 290 300 325" stroke="#3a0d0d" stroke-width="3" fill="none"/>
+</svg></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),box=document.getElementById('name');
+const S='.:;*+-=/\\|#%01';
+const r=n=>Math.random()*n;
+const ch=()=>S[r(S.length)|0];
+let W,H,P=[],A=[],ashOn=true,touch=null;
+function build(){
+  const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;
+  c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  const o=document.createElement('canvas');o.width=W;o.height=H;
+  const g=o.getContext('2d');
+  const s=Math.min(W/5,84);
+  g.font='bold '+s+'px serif';g.textAlign='center';
+  const top=box.offsetTop+box.offsetHeight/2;
+  g.fillText('Тень',W/2,top);g.fillText('Бытия',W/2,top+s);
+  const data=g.getImageData(0,0,W,H).data;P=[];
+  for(let j=0;j<H;j+=5)for(let i=0;i<W;i+=4)
+    if(data[(j*W+i)*4+3]>128)P.push({hx:i,hy:j,x:r(W),y:r(H),c:ch()});
+  A=Array.from({length:90},()=>({x:r(W),y:r(H),v:.2+r(.7),c:'.,·\'`'[r(5)|0]}));
+}
+function draw(){
+  x.clearRect(0,0,W,H);
+  const col=getComputedStyle(document.documentElement);
+  x.fillStyle=col.getPropertyValue('--fg');x.font='7px monospace';
+  for(const p of P){
+    if(touch&&Math.hypot(p.x-touch.x,p.y+-scrollY-touch.y)<60){p.x+=r(24)-12;p.y+=r(24)-6}
+    p.x+=(p.hx-p.x)*.03;p.y+=(p.hy-p.y)*.03;
+    if(Math.random()<.0004){p.y+=r(70)}
+    x.fillText(p.c,p.x,p.y-scrollY);
+  }
+  if(ashOn){
+    x.fillStyle=col.getPropertyValue('--dim');x.font='14px monospace';
+    for(const a of A){a.y+=a.v;a.x+=Math.sin(a.y/40)*.3;if(a.y>H){a.y=0;a.x=r(W)}x.fillText(a.c,a.x,a.y)}
+  }
+  requestAnimationFrame(draw);
+}
+let grown=false;
+function grow(){
+  if(grown)return;grown=true;
+  const t=document.getElementById('tree'),g=t.getContext('2d'),d=devicePixelRatio||1,w=t.clientWidth,h=340;
+  t.width=w*d;t.height=h*d;g.scale(d,d);g.font='10px monospace';g.textAlign='center';
+  const q=[];
+  (function br(px,py,a,len,n){
+    const ex=px+Math.cos(a)*len,ey=py+Math.sin(a)*len;
+    for(let k=0;k<len;k+=5)q.push({o:(7-n)+k/len,x:px+(ex-px)*k/len,y:py+(ey-py)*k/len,c:n>4?'#':n>2?'|':'/\\'[Math.random()*2|0]});
+    if(n>1){br(ex,ey,a-.35-r(.3),len*.76,n-1);br(ex,ey,a+.35+r(.3),len*.76,n-1)}
+    else q.push({o:7.5+r(2),x:ex,y:ey,c:'●',f:1});
+  })(w/2,h-10,-Math.PI/2,85,7);
+  q.sort((a,b)=>a.o-b.o);
+  let n=0;
+  (function step(){
+    for(let k=0;k<5&&n<q.length;k++,n++){const p=q[n];g.fillStyle=p.f?'#6f9a3c':'#85827c';g.fillText(p.c,p.x,p.y)}
+    if(n<q.length)requestAnimationFrame(step);
+  })();
+}
+document.getElementById('ash').onclick=()=>ashOn=!ashOn;
+document.getElementById('inv').onclick=()=>document.documentElement.classList.toggle('inv');
+addEventListener('pointerdown',e=>touch={x:e.clientX,y:e.clientY});
+addEventListener('pointermove',e=>{if(touch)touch={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',()=>touch=null);
+addEventListener('pointercancel',()=>touch=null);
+let lw=innerWidth;
+addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;build()}});
+build();draw();
+
+const bc=document.getElementById('bugs'),bx=bc.getContext('2d'),gate=document.getElementById('gate'),boo=document.getElementById('boo');
+const kinds=['🦋','🪰','🦟'];
+let bugs=[],splats=[],kills=0,audio=null,scared=false;
+function size(){const d=devicePixelRatio||1;bc.width=innerWidth*d;bc.height=innerHeight*d;bx.setTransform(d,0,0,d,0,0)}
+function born(){const k=r(3)|0;return{k,x:r(innerWidth),y:r(innerHeight),a:r(7),v:[1.2,3,2][k]}}
+size();bugs=Array.from({length:9},born);addEventListener('resize',size);
+(function fly(t){
+  bx.clearRect(0,0,innerWidth,innerHeight);bx.textAlign='center';bx.textBaseline='middle';bx.font='28px serif';
+  splats=splats.filter(p=>t-p.t<1500);
+  for(const p of splats){bx.fillStyle='#8a8a7a';bx.globalAlpha=1-(t-p.t)/1500;bx.fillText('✺',p.x,p.y)}
+  bx.globalAlpha=1;
+  for(const b of bugs){
+    b.a+=r(b.k?1:.4)-(b.k?.5:.2);
+    b.x=(b.x+Math.cos(b.a)*b.v+innerWidth)%innerWidth;
+    b.y=(b.y+Math.sin(b.a)*b.v+innerHeight)%innerHeight;
+    bx.save();bx.translate(b.x,b.y);
+    if(!b.k)bx.scale(.4+Math.abs(Math.sin(t/110+b.a))*.6,1);
+    bx.fillText(kinds[b.k],0,0);bx.restore();
+  }
+  requestAnimationFrame(fly);
+})(0);
+function scream(){
+  scared=true;boo.style.display='flex';
+  if(audio){audio.resume();const T=audio.currentTime,c=audio.createDynamicsCompressor(),g=audio.createGain();
+    g.gain.setValueAtTime(.6,T);g.gain.setValueAtTime(.6,T+1.2);g.gain.linearRampToValueAtTime(0,T+1.6);c.connect(g).connect(audio.destination);
+    for(const f of [620,657,1310,1873]){const o=audio.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f,T);o.frequency.linearRampToValueAtTime(f*1.6,T+.3);o.frequency.linearRampToValueAtTime(f*.7,T+1.6);o.connect(c);o.start(T);o.stop(T+1.6)}
+    const n=audio.createBuffer(1,audio.sampleRate*1.6,audio.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const src=audio.createBufferSource();src.buffer=n;src.connect(c);src.start(T)}
+  if(navigator.vibrate)navigator.vibrate([200,50,400]);
+  setTimeout(()=>boo.style.display='none',1700);
+}
+addEventListener('pointerdown',e=>{
+  if(gate.isConnected||scared&&boo.style.display==='flex')return;
+  const i=bugs.findIndex(b=>Math.hypot(b.x-e.clientX,b.y-e.clientY)<36);
+  if(i<0)return;
+  splats.push({x:bugs[i].x,y:bugs[i].y,t:performance.now()});bugs.splice(i,1);
+  setTimeout(()=>bugs.push(born()),2500);
+  if(++kills===3&&!scared){scared=true;setTimeout(scream,900)}
+});
+document.getElementById('go').onclick=()=>{
+  try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  gate.remove();setTimeout(grow,4000);
+};
+setInterval(()=>{for(const p of P){p.x+=r(6)-3;p.y+=Math.sin(Date.now()/300+p.hx/30)*3}},60);
+</script>
+</body>
+</html>
